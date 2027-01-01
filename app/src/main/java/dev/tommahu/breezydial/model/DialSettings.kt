@@ -1,5 +1,7 @@
 package dev.tommahu.breezydial.model
 
+const val DEFAULT_PRECIP_COLOR = 0xFF668BA6.toInt()
+
 /**
  * User settings, global to all widgets. [themeId] names a preset in render/DialThemes (a backdrop, an icon set and
  * hands). [iconSetId] ("auto" = the theme's) and [backdrop] (null = the theme's) override its parts.
@@ -13,6 +15,12 @@ data class DialSettings(
     val sparkColor: Int? = null,
     val iconSetId: String = "auto",
     val backdrop: Backdrop? = null,
+    val showPressureCurve: Boolean = true,
+    /** Precipitation in the centre disc: hourly columns for the last 12 hours and the total of the last 24. */
+    val showPrecip: Boolean = false,
+    val precipColor: Int = DEFAULT_PRECIP_COLOR,
+    /** Location name and "updated" line of the widget; null = white. */
+    val labelColor: Int? = null,
 )
 
 /**

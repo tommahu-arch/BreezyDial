@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.text.format.DateFormat
 import android.util.Log
 import android.util.SizeF
@@ -101,7 +102,7 @@ object WidgetUpdater {
         fun build(size: SizeF): RemoteViews {
             val sideDp = min(size.width - 8f, size.height - TEXT_ROWS_DP).roundToInt().coerceAtLeast(120)
             val px = min((sideDp * dm.density).roundToInt(), totalPx).coerceAtLeast(200)
-            return buildViews(context, widgetId, state, sideDp, px, renderer, settings.hands)
+            return buildViews(context, widgetId, state, sideDp, px, renderer, settings.hands, settings.labelColor)
         }
         val views = if (sizes.size >= 2) RemoteViews(sizes.associateWith(::build)) else build(sizes.first())
         manager.updateAppWidget(widgetId, views)
@@ -150,16 +151,17 @@ object WidgetUpdater {
         }
     }
 
-    private fun buildViews(context: Context, widgetId: Int, state: State, sideDp: Int, px: Int, renderer: DialRenderer, hands: HandOptions): RemoteViews {
+    private fun buildViews(context: Context, widgetId: Int, state: State, sideDp: Int, px: Int, renderer: DialRenderer, hands: HandOptions, labelColor: Int?): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_dial)
         // Exact square for the dial box so the text rows hug it and the hands share its size.
         views.setViewLayoutWidth(R.id.widget_dial_box, sideDp.toFloat(), TypedValue.COMPLEX_UNIT_DIP)
         views.setViewLayoutHeight(R.id.widget_dial_box, sideDp.toFloat(), TypedValue.COMPLEX_UNIT_DIP)
         when (state) {
-            is State.Dial -> showDial(context, views, state.data, sideDp, px, renderer, hands)
+            is State.Dial -> showDial(context, views, state.data, sideDp, px, renderer, hands, labelColor ?: NORMAL_COLOR)
             is State.Status -> showStatus(context, views, state.name, state.message)
             State.Keep -> Unit
         }
+        views.setTextColor(R.id.widget_location, labelColor ?: Color.WHITE)
         // The location title steps through Breezy's locations.
         views.setOnClickPendingIntent(R.id.widget_location, nextLocation(context, widgetId))
         return views
@@ -222,7 +224,7 @@ object WidgetUpdater {
         return client.getWeatherJson(match.id)
     }
 
-    private fun showDial(context: Context, views: RemoteViews, data: DialData, sideDp: Int, px: Int, renderer: DialRenderer, hands: HandOptions) {
+    private fun showDial(context: Context, views: RemoteViews, data: DialData, sideDp: Int, px: Int, renderer: DialRenderer, hands: HandOptions, labelColor: Int) {
         views.setViewVisibility(R.id.widget_status, View.GONE)
         views.setViewVisibility(R.id.widget_dial, View.VISIBLE)
         setClock(context, views, sideDp, renderer.theme, hands)
@@ -235,7 +237,7 @@ object WidgetUpdater {
             R.id.widget_updated,
             context.getString(if (stale) R.string.widget_updated_stale else R.string.widget_updated, time),
         )
-        views.setTextColor(R.id.widget_updated, if (stale) STALE_COLOR else NORMAL_COLOR)
+        views.setTextColor(R.id.widget_updated, if (stale) STALE_COLOR else labelColor)
         views.setOnClickPendingIntent(R.id.widget_root, openBreezy(context))
     }
 

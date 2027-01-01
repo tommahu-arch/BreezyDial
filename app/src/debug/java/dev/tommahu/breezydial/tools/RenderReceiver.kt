@@ -34,6 +34,13 @@ class RenderReceiver : BroadcastReceiver() {
                 DialRenderer(theme, DialOptions()).render(1800, data).compress(Bitmap.CompressFormat.PNG, 100, it)
             }
         }
+        // Precipitation histogram on, with the rim options that shrink the centre disc.
+        for (theme in DialThemes.all) {
+            FileOutputStream(File(out, "precip_${theme.id}.png")).use {
+                DialRenderer(theme, DialOptions(showNumerals = true, showTicks = true, showPrecip = true))
+                    .render(900, data).compress(Bitmap.CompressFormat.PNG, 100, it)
+            }
+        }
         Log.i("BreezyDial", "RenderReceiver: wrote ${out.list()?.size} PNGs to $out")
     }
 }

@@ -2,6 +2,7 @@ package dev.tommahu.breezydial.render
 
 import dev.tommahu.breezydial.model.Backdrop
 import dev.tommahu.breezydial.model.Border
+import dev.tommahu.breezydial.model.DEFAULT_PRECIP_COLOR
 import dev.tommahu.breezydial.model.DialSettings
 import dev.tommahu.breezydial.model.Layer
 import dev.tommahu.breezydial.model.PatternStyle
@@ -55,7 +56,14 @@ data class DialTheme(
 )
 
 /** Optional rim decorations (Settings). [sparkColor]: user override for the pressure graph; null = the backdrop's own. */
-data class DialOptions(val showNumerals: Boolean = false, val showTicks: Boolean = false, val sparkColor: Int? = null)
+data class DialOptions(
+    val showNumerals: Boolean = false,
+    val showTicks: Boolean = false,
+    val sparkColor: Int? = null,
+    val showPressureCurve: Boolean = true,
+    val showPrecip: Boolean = false,
+    val precipColor: Int = DEFAULT_PRECIP_COLOR,
+)
 
 object IconSets {
     private val lowPolyPalette = IconPalette(
@@ -163,7 +171,18 @@ object DialThemes {
         iconSetId = "polygon",
     )
 
-    val all = listOf(CLAUDE, LOW_POLY, POLYGON, GLASS)
+    /** Glass with the slate centre of the Dematerialis palette, no centre border and a green pressure curve. */
+    val DEMATERIALIS = DialTheme(
+        id = "dematerialis",
+        name = "Dematerialis",
+        backdrop = GLASS.backdrop.copy(
+            centre = Layer(fill = 0xFF424F52.toInt(), border = Border(0f, 0xFF081218.toInt())),
+            spark = 0xFF6BA57E.toInt(),
+        ),
+        iconSetId = "polygon",
+    )
+
+    val all = listOf(CLAUDE, LOW_POLY, POLYGON, GLASS, DEMATERIALIS)
 
     fun byId(id: String?): DialTheme = all.firstOrNull { it.id == id } ?: CLAUDE
 }
@@ -179,5 +198,5 @@ fun resolveHands(style: String, theme: DialTheme): HandSet = when (style) {
 fun rendererFor(s: DialSettings): DialRenderer {
     val theme = DialThemes.byId(s.themeId)
     val iconSet = IconSets.byId(if (s.iconSetId == "auto") theme.iconSetId else s.iconSetId)
-    return DialRenderer(theme, DialOptions(s.showNumerals, s.showTicks, s.sparkColor), s.backdrop ?: theme.backdrop, iconSet)
+    return DialRenderer(theme, DialOptions(s.showNumerals, s.showTicks, s.sparkColor, s.showPressureCurve, s.showPrecip, s.precipColor), s.backdrop ?: theme.backdrop, iconSet)
 }

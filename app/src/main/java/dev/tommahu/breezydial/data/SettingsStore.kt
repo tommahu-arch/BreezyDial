@@ -19,6 +19,10 @@ class SettingsStore(context: Context) {
             sparkColor = if (prefs.contains("spark_color")) prefs.getInt("spark_color", 0) else null,
             iconSetId = prefs.getString("icon_set", null) ?: d0.iconSetId,
             backdrop = Backdrop.fromJson(prefs.getString("backdrop", null)),
+            showPressureCurve = prefs.getBoolean("pressure_curve", true),
+            showPrecip = prefs.getBoolean("precip", false),
+            precipColor = prefs.getInt("precip_color", d0.precipColor),
+            labelColor = if (prefs.contains("label_color")) prefs.getInt("label_color", 0) else null,
             hands = HandOptions(
                 style = prefs.getString("hand_style", null) ?: d.style,
                 outlineDp = prefs.getFloat("hand_outline_dp", d.outlineDp),
@@ -36,6 +40,9 @@ class SettingsStore(context: Context) {
             .putString("theme", s.themeId).putBoolean("numerals", s.showNumerals).putBoolean("ticks", s.showTicks)
             .apply { if (s.sparkColor != null) putInt("spark_color", s.sparkColor) else remove("spark_color") }
             .putString("icon_set", s.iconSetId)
+            .putBoolean("pressure_curve", s.showPressureCurve).putBoolean("precip", s.showPrecip)
+            .putInt("precip_color", s.precipColor)
+            .apply { if (s.labelColor != null) putInt("label_color", s.labelColor) else remove("label_color") }
             .apply { if (s.backdrop != null) putString("backdrop", s.backdrop.toJson()) else remove("backdrop") }
             .putString("hand_style", s.hands.style)
             .putFloat("hand_outline_dp", s.hands.outlineDp)

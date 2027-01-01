@@ -3,6 +3,7 @@ package dev.tommahu.breezydial.render
 import dev.tommahu.breezydial.model.Condition
 import dev.tommahu.breezydial.model.DialData
 import dev.tommahu.breezydial.model.HourSlot
+import dev.tommahu.breezydial.model.PrecipHour
 import dev.tommahu.breezydial.model.PressurePoint
 import java.util.Calendar
 import kotlin.math.sin
@@ -23,6 +24,8 @@ object FakeData {
         if (gaps) slots = slots.filterIndexed { i, _ -> i % 3 != 2 }
         val base = nowMillis - nowMillis % 3_600_000L
         val pressure = (0..24).map { PressurePoint(base + it * 3_600_000L, 1016.0 - it * 0.35 + 2 * sin(it / 4.0)) }
+        val rain = listOf(0.0, 0.0, 0.2, 0.6, 1.4, 2.8, 1.9, 0.7, 0.0, 0.0, 0.3, 1.1)
+        val pastPrecip = (rain + rain).mapIndexed { i, mm -> PrecipHour(base - (23 - i) * 3_600_000L, mm) }
         return DialData(
             locationName = "Sampleville",
             nowMillis = nowMillis,
@@ -35,6 +38,7 @@ object FakeData {
             ringStartHour = startHour % 24,
             slots = slots,
             pressure = pressure,
+            pastPrecip = pastPrecip,
         )
     }
 }

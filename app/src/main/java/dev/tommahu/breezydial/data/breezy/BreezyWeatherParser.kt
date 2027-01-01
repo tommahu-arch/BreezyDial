@@ -3,6 +3,7 @@ package dev.tommahu.breezydial.data.breezy
 import dev.tommahu.breezydial.model.Condition
 import dev.tommahu.breezydial.model.DialData
 import dev.tommahu.breezydial.model.HourSlot
+import dev.tommahu.breezydial.model.PrecipHour
 import dev.tommahu.breezydial.model.PressurePoint
 import org.json.JSONObject
 import java.util.Calendar
@@ -11,7 +12,7 @@ import java.util.TimeZone
 /**
  * Maps Breezy's weather JSON (see BreezyWeather / BreezyHourly / BreezyCurrent in the data-sharing
  * library) to the app-owned [DialData]. Uses the platform org.json. Every field is optional.
- * Expects temperatureUnit=c and pressureUnit=hpa (set in [BreezyClient.getWeatherJson]); values in
+ * Expects temperatureUnit=c, pressureUnit=hpa and precipitationUnit=mm (set in [BreezyClient.getWeatherJson]); values in
  * any other unit are dropped rather than drawn wrong.
  */
 object BreezyWeatherParser {
@@ -53,6 +54,12 @@ object BreezyWeatherParser {
                 unitValue(h.optJSONObject("pressure"), "hpa")?.let { PressurePoint(h.getLong("date"), it) }
             }
 
+        val byDate = entries.associateBy { it.getLong("date") }
+        val pastPrecip = (23 downTo 0).map { back ->
+            val t = thisHour - back * HOUR
+            PrecipHour(t, unitValue(byDate[t]?.optJSONObject("precipitation")?.optJSONObject("total"), "mm"))
+        }
+
         val nowHourly = entries.firstOrNull { it.getLong("date") == thisHour }
 
         return DialData(
@@ -67,6 +74,7 @@ object BreezyWeatherParser {
             ringStartHour = Calendar.getInstance(zone).apply { timeInMillis = thisHour }.get(Calendar.HOUR_OF_DAY),
             slots = slots,
             pressure = pressure,
+            pastPrecip = pastPrecip,
         )
     }
 

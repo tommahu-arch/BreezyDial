@@ -24,6 +24,7 @@ import android.widget.SeekBar
 import android.widget.Switch
 import android.widget.TextView
 import dev.tommahu.breezydial.data.SettingsStore
+import dev.tommahu.breezydial.model.DEFAULT_PRECIP_COLOR
 import dev.tommahu.breezydial.model.DialSettings
 import dev.tommahu.breezydial.model.HandOptions
 import dev.tommahu.breezydial.render.HandKind
@@ -139,31 +140,51 @@ class SettingsActivity : Activity() {
                 addView(field, (110 * dp).toInt(), WRAP_CONTENT)
             }
         }
-        val sparkField = EditText(this).apply {
-            hint = "theme"
-            setText(settings.sparkColor?.let { "%06X".format(it and 0xFFFFFF) } ?: "")
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
-            filters = arrayOf(android.text.InputFilter.LengthFilter(6))
-            setSingleLine()
-            addTextChangedListener(object : TextWatcher {
-                override fun afterTextChanged(e: Editable?) {
-                    val hex = e?.toString().orEmpty()
-                    if (hex.isEmpty()) changed(settings.copy(sparkColor = null))
-                    else if (hex.length == 6 && hex.all { it in "0123456789abcdefABCDEF" }) {
-                        changed(settings.copy(sparkColor = 0xFF000000.toInt() or hex.toInt(16)))
+        /** A hex field that may be left empty for the default (null). */
+        fun optionalColorRow(label: String, initial: Int?, hintText: String, set: (Int?) -> Unit): LinearLayout {
+            val field = EditText(this).apply {
+                hint = hintText
+                setText(initial?.let { "%06X".format(it and 0xFFFFFF) } ?: "")
+                inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
+                filters = arrayOf(android.text.InputFilter.LengthFilter(6))
+                setSingleLine()
+                addTextChangedListener(object : TextWatcher {
+                    override fun afterTextChanged(e: Editable?) {
+                        val hex = e?.toString().orEmpty()
+                        if (hex.isEmpty()) set(null)
+                        else if (hex.length == 6 && hex.all { it in "0123456789abcdefABCDEF" }) set(0xFF000000.toInt() or hex.toInt(16))
                     }
-                }
-                override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
-                override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
-            })
+                    override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
+                    override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
+                })
+            }
+            return LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                addView(TextView(context).apply { text = label }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+                addView(TextView(context).apply { text = "#" })
+                addView(field, (110 * dp).toInt(), WRAP_CONTENT)
+            }
         }
-        val sparkRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = android.view.Gravity.CENTER_VERTICAL
-            addView(TextView(context).apply { text = "Pressure graph colour (empty = theme)" }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
-            addView(TextView(context).apply { text = "#" })
-            addView(sparkField, (110 * dp).toInt(), WRAP_CONTENT)
+        val labelRow = optionalColorRow("Location and update time (empty = white)", settings.labelColor, "white") {
+            changed(settings.copy(labelColor = it))
         }
+        val curveSwitch = Switch(this).apply {
+            text = "Show the pressure curve"
+            isChecked = settings.showPressureCurve
+            setOnCheckedChangeListener { _, on -> changed(settings.copy(showPressureCurve = on)) }
+        }
+        val sparkRow = optionalColorRow("Pressure curve colour (empty = theme)", settings.sparkColor, "theme") {
+            changed(settings.copy(sparkColor = it))
+        }
+        val precipSwitch = Switch(this).apply {
+            text = "Show precipitation (columns: last 12 h, total: last 24 h)"
+            isChecked = settings.showPrecip
+            setOnCheckedChangeListener { _, on -> changed(settings.copy(showPrecip = on)) }
+        }
+        val precipRow = optionalColorRow(
+            "Histogram colour (empty = 668BA6)", settings.precipColor.takeIf { it != DEFAULT_PRECIP_COLOR }, "668BA6",
+        ) { changed(settings.copy(precipColor = it ?: DEFAULT_PRECIP_COLOR)) }
         val secondSwitch = Switch(this).apply {
             text = "Second hand (redraws every second, uses more battery)"
             isChecked = settings.hands.showSecond
@@ -187,8 +208,14 @@ class SettingsActivity : Activity() {
             addView(heading("Rim"))
             addView(numerals, MATCH_PARENT, WRAP_CONTENT)
             addView(ticks, MATCH_PARENT, WRAP_CONTENT)
-            addView(heading("Pressure graph"))
+            addView(heading("Widget labels"))
+            addView(labelRow)
+            addView(heading("Pressure curve"))
+            addView(curveSwitch, MATCH_PARENT, WRAP_CONTENT)
             addView(sparkRow)
+            addView(heading("Precipitation"))
+            addView(precipSwitch, MATCH_PARENT, WRAP_CONTENT)
+            addView(precipRow)
             addView(heading("Hands"))
             addView(styleGroup)
             addView(TextView(context).apply { text = "Modern hands only:"; setPadding(0, pad / 2, 0, 0) })
@@ -215,11 +242,11 @@ class SettingsActivity : Activity() {
 
     /** [id] as the preset, with every override of its parts cleared. Hand colours and the second hand are kept. */
     private fun withPreset(id: String) = settings.copy(
-        themeId = id, backdrop = null, iconSetId = "auto", sparkColor = null, hands = settings.hands.copy(style = "auto"),
+        themeId = id, backdrop = null, iconSetId = "auto", sparkColor = null, labelColor = null, hands = settings.hands.copy(style = "auto"),
     )
 
     private fun isCustomised() =
-        settings.backdrop != null || settings.iconSetId != "auto" || settings.sparkColor != null || settings.hands.style != "auto"
+        settings.backdrop != null || settings.iconSetId != "auto" || settings.sparkColor != null || settings.labelColor != null || settings.hands.style != "auto"
 
     private fun showPresetStatus() {
         presetStatus.text = if (isCustomised()) "Customised: no longer exactly this preset. Picking a preset (or the reset button) restores it."

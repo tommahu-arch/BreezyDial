@@ -100,6 +100,7 @@ class BreezyClient(private val context: Context) {
                 .appendQueryParameter("withNormals", "false")
                 .appendQueryParameter("temperatureUnit", "c")
                 .appendQueryParameter("pressureUnit", "hpa")
+                .appendQueryParameter("precipitationUnit", "mm")
                 .build()
             val cursor = context.contentResolver.query(uri, null, "id=$locationId", null, null)
                 ?: return@guarded BreezyResult.SharingDisabled

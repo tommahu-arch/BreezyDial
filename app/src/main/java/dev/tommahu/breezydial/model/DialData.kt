@@ -17,7 +17,10 @@ data class HourSlot(
 
 data class PressurePoint(val timeMillis: Long, val hpa: Double)
 
-/** Everything the renderer needs. Temperatures in °C, pressure in hPa. */
+/** Precipitation total of the hour starting at [timeMillis]; [mm] is null when Breezy has no value for it. */
+data class PrecipHour(val timeMillis: Long, val mm: Double?)
+
+/** Everything the renderer needs. Temperatures in °C, pressure in hPa, precipitation in mm. */
 data class DialData(
     val locationName: String,
     /** Time the data was generated for; the centre date is drawn from this. */
@@ -35,4 +38,6 @@ data class DialData(
     val slots: List<HourSlot>,
     /** Hourly pressure for the next 24 h; may be empty or sparse. */
     val pressure: List<PressurePoint>,
+    /** The 24 hours up to and including the current one, oldest first. */
+    val pastPrecip: List<PrecipHour> = emptyList(),
 )

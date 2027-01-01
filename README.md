@@ -2,7 +2,7 @@
 
 An Android home-screen widget showing a radial weather clock, fed only by
 [Breezy Weather](https://github.com/breezy-weather/breezy-weather): the next 12 hours around the dial, current
-conditions and a pressure graph in the centre, analog hands on top. Personal project; "Breezy Dial" is a working name.
+conditions, a pressure curve and an optional precipitation histogram in the centre, analog hands on top. Personal project; "Breezy Dial" is a working name.
 
 No internet or location permission, no analytics, no Google Play services.
 

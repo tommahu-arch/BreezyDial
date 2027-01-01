@@ -279,7 +279,40 @@ class DialRenderer(
         text.textSize = u * 0.21f
         c.drawText(formatTemp(d.nowTempC), cx - u * 0.26f, cy + u * 0.075f, text)
 
+        if (options.showPrecip) drawPrecip(c, cx, cy, u, d)
         drawSparkline(c, cx, cy, u, d)
+    }
+
+    /** Columns for the last 12 hours, oldest left, and the 24 h total, in the right half of the disc. */
+    private fun drawPrecip(c: Canvas, cx: Float, cy: Float, u: Float, d: DialData) {
+        val left = cx + u * 0.08f
+        val step = u * 0.40f / 12
+        val base = cy + u * 0.045f
+        val height = u * 0.19f
+        val values = d.pastPrecip.takeLast(12).map { it.mm }
+        // Full height is the wettest hour, but at least 0.5 mm so that a trace does not look like a downpour.
+        val full = max(0.5, values.maxOfOrNull { it ?: 0.0 } ?: 0.0)
+
+        // A faint column for every hour, so the 12 hours can be counted even when dry; rain fills it from the bottom.
+        p.style = Paint.Style.FILL
+        values.forEachIndexed { i, mm ->
+            val x0 = left + i * step + step * 0.1f
+            val x1 = left + (i + 1) * step - step * 0.1f
+            p.color = (options.precipColor and 0x00FFFFFF) or 0x38000000
+            c.drawRect(x0, base - height, x1, base, p)
+            if (mm != null && mm > 0.0) {
+                p.color = options.precipColor
+                c.drawRect(x0, base - max(height * 0.15f, (height * (mm / full)).toFloat()), x1, base, p)
+            }
+        }
+        p.style = Paint.Style.STROKE; p.strokeWidth = u * 0.008f; p.strokeCap = Paint.Cap.BUTT
+        c.drawLine(left, base, left + 12 * step, base, p)
+
+        val known = d.pastPrecip.mapNotNull { it.mm } // all 24 hours
+        text.color = backdrop.textDim; text.typeface = Typeface.DEFAULT
+        text.textSize = u * 0.055f
+        val total = if (known.isEmpty()) "--" else String.format(Locale.getDefault(), "%.1f", known.sum())
+        c.drawText("$total mm / 24 h", left + 6 * step, base + u * 0.065f, text)
     }
 
     private fun drawSparkline(c: Canvas, cx: Float, cy: Float, u: Float, d: DialData) {
@@ -289,7 +322,9 @@ class DialRenderer(
         val top = cy + u * 0.15f
         val bottom = cy + u * 0.38f
 
-        if (pts.size >= 2) {
+        if (!options.showPressureCurve) {
+            // Only the reading below is shown.
+        } else if (pts.size >= 2) {
             val t0 = pts.first().timeMillis
             val span = max(1L, pts.last().timeMillis - t0).toFloat()
             val lo = pts.minOf { it.hpa }
