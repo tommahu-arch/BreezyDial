@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">Breezy Dial</string>
+    <string name="widget_description">Radial weather clock fed by Breezy Weather</string>
+    <string name="widget_updated">updated %1$s</string>
+    <string name="widget_updated_stale">updated %1$s · outdated</string>
+    <string name="widget_unknown_location">Location not found in Breezy Weather. Tap to set up.</string>
+    <string name="widget_not_configured">Tap to choose a location</string>
+    <string name="widget_not_installed">Breezy Weather is not installed</string>
+    <string name="widget_permission">Tap to grant access to Breezy Weather</string>
+    <string name="widget_sharing_disabled">Enable data sharing in Breezy Weather</string>
+    <string name="widget_incompatible">Breezy Weather version not supported</string>
+    <string name="widget_failed">Could not read Breezy data</string>
+</resources>

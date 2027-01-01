@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp" android:height="360dp"
+    android:viewportWidth="200" android:viewportHeight="200">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:strokeColor="#B3000000"
+        android:strokeWidth="1.6"
+        android:strokeLineJoin="round"
+        android:pathData="M100,50 L102.8,100 L100,112 L97.2,100 Z" />
+    <!-- Centre cap -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:strokeColor="#B3000000"
+        android:strokeWidth="1.6"
+        android:pathData="M100,95.5 a4.5,4.5 0 1,0 0.01,0 Z" />
+</vector>
